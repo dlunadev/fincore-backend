@@ -21,13 +21,13 @@ Portal de gestión de transferencias entre cuentas. API REST construida con .NET
 cp .env.example .env
 ```
 
-Edita `.env` y completa las variables:
+Edita `.env` y completa al menos estas variables (ver `.env.example` para la lista completa):
 
-```env
-POSTGRES_PASSWORD=tu_password_seguro
-ConnectionStrings__DefaultConnection=Host=localhost;Port=5432;Database=fincore;Username=fincore_user;Password=tu_password_seguro
-Jwt__SecretKey=una_clave_aleatoria_de_minimo_32_caracteres
-```
+| Variable | Valor de ejemplo |
+|----------|-----------------|
+| `POSTGRES_PASSWORD` | `s3cr3t` |
+| `ConnectionStrings__DefaultConnection` | `Host=localhost;Port=5432;Database=fincore;Username=fincore_user;Password=s3cr3t` |
+| `Jwt__SecretKey` | cadena aleatoria de mínimo 32 caracteres |
 
 ---
 
