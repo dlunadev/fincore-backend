@@ -37,7 +37,7 @@ public class AccountsController(
   public async Task<IActionResult> Create([FromBody] CreateAccountRequest request, CancellationToken ct)
   {
     var result = await createAccount.ExecuteAsync(request, ct);
-    return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+    return CreatedAtAction(nameof(GetById), new { id = result.id }, result);
   }
 
   [HttpPut("{id:guid}")]

@@ -9,14 +9,14 @@ public class GetTransactionsUseCase(ITransactionRepository transactionRepository
   public async Task<PagedResult<TransactionResponse>> ExecuteAsync(TransactionFilterRequest filter, CancellationToken ct = default)
   {
     var (items, totalCount) = await transactionRepository.GetPagedAsync(
-      filter.Status, filter.Type, filter.From, filter.To, filter.Page, filter.PageSize, ct);
+      filter.status, filter.type, filter.from, filter.to, filter.page, filter.page_size, ct);
 
     return new PagedResult<TransactionResponse>
     {
       Items = items.Select(t => t.ToResponse()),
       TotalCount = totalCount,
-      Page = filter.Page,
-      PageSize = filter.PageSize
+      Page = filter.page,
+      PageSize = filter.page_size
     };
   }
 }

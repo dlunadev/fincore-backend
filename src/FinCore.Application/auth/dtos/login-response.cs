@@ -1,3 +1,3 @@
 namespace FinCore.Application.Auth.DTOs;
 
-public record LoginResponse(string Token, string Name, string Email);
+public record LoginResponse(string token, string name, string email);

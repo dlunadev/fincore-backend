@@ -1,6 +1,6 @@
 namespace FinCore.Application.Accounts.DTOs;
 
 public record UpdateAccountRequest(
-  string HolderName,
-  string Currency
+  string holder_name,
+  string currency
 );

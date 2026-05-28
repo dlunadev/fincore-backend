@@ -11,7 +11,7 @@ public class UpdateAccountUseCase(IAccountRepository accountRepository, IUnitOfW
     var account = await accountRepository.GetByIdAsync(id, ct)
       ?? throw new KeyNotFoundException($"Account '{id}' not found.");
 
-    account.update(request.HolderName, request.Currency);
+    account.update(request.holder_name, request.currency);
 
     await accountRepository.UpdateAsync(account, ct);
     await unitOfWork.SaveChangesAsync(ct);

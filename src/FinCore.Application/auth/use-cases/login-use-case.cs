@@ -8,10 +8,10 @@ public class LoginUseCase(IUserRepository userRepository, IPasswordHasher passwo
 {
   public async Task<LoginResponse> ExecuteAsync(LoginRequest request, CancellationToken ct = default)
   {
-    var user = await userRepository.GetByEmailAsync(request.Email.ToLowerInvariant(), ct)
+    var user = await userRepository.GetByEmailAsync(request.email.ToLowerInvariant(), ct)
       ?? throw new UnauthorizedAccessException("Invalid credentials.");
 
-    if (!passwordHasher.Verify(request.Password, user.PasswordHash))
+    if (!passwordHasher.Verify(request.password, user.PasswordHash))
       throw new UnauthorizedAccessException("Invalid credentials.");
 
     var token = jwtTokenService.Generate(user);

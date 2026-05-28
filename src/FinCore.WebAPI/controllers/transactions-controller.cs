@@ -45,7 +45,7 @@ public class TransactionsController(
   public async Task<IActionResult> Create([FromBody] CreateTransactionRequest request, CancellationToken ct)
   {
     var result = await createTransaction.ExecuteAsync(request, ct);
-    return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+    return CreatedAtAction(nameof(GetById), new { id = result.id }, result);
   }
 
   [HttpPatch("{id:guid}/complete")]

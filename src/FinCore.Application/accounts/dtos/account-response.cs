@@ -3,12 +3,12 @@ using FinCore.Domain.Accounts;
 namespace FinCore.Application.Accounts.DTOs;
 
 public record AccountResponse(
-  Guid Id,
-  string AccountNumber,
-  string HolderName,
-  string Currency,
-  decimal Balance,
-  AccountStatus Status,
-  DateTime CreatedAt,
-  DateTime UpdatedAt
+  Guid id,
+  string account_number,
+  string holder_name,
+  string currency,
+  decimal balance,
+  AccountStatus status,
+  DateTime created_at,
+  DateTime updated_at
 );

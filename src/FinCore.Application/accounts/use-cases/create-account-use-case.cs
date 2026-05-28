@@ -8,10 +8,10 @@ public class CreateAccountUseCase(IAccountRepository accountRepository, IUnitOfW
 {
   public async Task<AccountResponse> ExecuteAsync(CreateAccountRequest request, CancellationToken ct = default)
   {
-    if (await accountRepository.ExistsByAccountNumberAsync(request.AccountNumber, ct))
-      throw new InvalidOperationException($"Account number '{request.AccountNumber}' is already in use.");
+    if (await accountRepository.ExistsByAccountNumberAsync(request.account_number, ct))
+      throw new InvalidOperationException($"Account number '{request.account_number}' is already in use.");
 
-    var account = Account.create(request.AccountNumber, request.HolderName, request.Currency, request.InitialBalance);
+    var account = Account.create(request.account_number, request.holder_name, request.currency, request.initial_balance);
 
     await accountRepository.AddAsync(account, ct);
     await unitOfWork.SaveChangesAsync(ct);
