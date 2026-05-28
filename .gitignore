@@ -1,0 +1,44 @@
+# ─── .NET ────────────────────────────────
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.DotSettings.user
+launchSettings.json
+appsettings.Development.json
+
+# Migraciones generadas (mantener en repo excepto si usas script SQL)
+# Descomenta si prefieres script SQL sobre migraciones:
+# **/Migrations/
+
+# ─── Publicación ─────────────────────────
+publish/
+*.nupkg
+*.snupkg
+
+# ─── Entity Framework ────────────────────
+*.db
+*.sqlite
+
+# ─── Node (tooling de commits) ───────────
+node_modules/
+
+# ─── Entorno ─────────────────────────────
+.env
+*.env.local
+
+# ─── OS ──────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── JetBrains ───────────────────────────
+.idea/
+*.iml
+
+# ─── VS Code ─────────────────────────────
+.vscode/
+!.vscode/extensions.json
+
+# ─── Docker ──────────────────────────────
+docker-compose.override.yml
