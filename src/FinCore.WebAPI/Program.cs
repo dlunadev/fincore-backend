@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.EntityFrameworkCore;
 using FinCore.Application.Accounts.UseCases;
 using FinCore.Application.Audit.UseCases;
 using FinCore.Application.Auth.UseCases;
