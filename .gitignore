@@ -45,3 +45,4 @@ docker-compose.override.yml
 
 # ─── Docs internos ───────────────────────
 docs/
+BACKEND_SPEC.md
