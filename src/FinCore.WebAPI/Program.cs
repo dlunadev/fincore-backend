@@ -12,6 +12,21 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
+var envFile = FindEnvFile(".env.local") ?? FindEnvFile(".env");
+if (envFile != null) DotNetEnv.Env.Load(envFile);
+
+static string? FindEnvFile(string name)
+{
+  var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
+  while (dir != null)
+  {
+    var path = Path.Combine(dir.FullName, name);
+    if (File.Exists(path)) return path;
+    dir = dir.Parent;
+  }
+  return null;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // ── Infrastructure (DbContext, repositories, JWT service, etc.)
