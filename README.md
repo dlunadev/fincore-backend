@@ -262,6 +262,56 @@ Las dependencias fluyen hacia adentro: `WebAPI → Application → Domain`. Infr
 
 ---
 
+## Tests
+
+### Correr todos los tests
+
+```bash
+# Unit tests (sin dependencias externas)
+dotnet test tests/FinCore.Application.Tests
+
+# Integration tests (requiere Docker corriendo)
+dotnet test tests/FinCore.Integration.Tests
+
+# Todos juntos
+dotnet test
+```
+
+### Unit tests — `FinCore.Application.Tests`
+
+45 tests sin dependencias externas. Usan **Moq** para mockear repositorios y servicios.
+
+| Área | Archivo | Tests |
+|------|---------|-------|
+| Domain | `domain/account-tests.cs` | `create`, `update`, `deactivate`, `debit`, `credit`, `hasSufficientBalance` |
+| Domain | `domain/transaction-tests.cs` | `create`, `complete`, `reject`, `isPending` — incluyendo estados inválidos |
+| Domain | `domain/audit-log-tests.cs` | `create` |
+| Accounts | `accounts/create-account-use-case-tests.cs` | éxito, número duplicado |
+| Accounts | `accounts/update-account-use-case-tests.cs` | éxito, no encontrado |
+| Accounts | `accounts/deactivate-account-use-case-tests.cs` | éxito, no encontrado |
+| Accounts | `accounts/get-account-use-case-tests.cs` | éxito, no encontrado |
+| Accounts | `accounts/get-accounts-use-case-tests.cs` | paginación |
+| Transactions | `transactions/create-transaction-use-case-tests.cs` | éxito, cuenta inactiva, saldo insuficiente, destino no encontrado |
+| Transactions | `transactions/complete-transaction-use-case-tests.cs` | éxito, no encontrado, ya completada |
+| Transactions | `transactions/reject-transaction-use-case-tests.cs` | éxito, no encontrado, ya rechazada |
+| Transactions | `transactions/get-transaction-use-case-tests.cs` | éxito, no encontrado |
+| Transactions | `transactions/get-transactions-use-case-tests.cs` | filtros + paginación |
+| Audit | `audit/get-audit-logs-use-case-tests.cs` | éxito, transacción no encontrada |
+| Auth | `auth/login-use-case-tests.cs` | éxito, email inválido, contraseña incorrecta |
+
+### Integration tests — `FinCore.Integration.Tests`
+
+Usan **Testcontainers** para levantar un PostgreSQL real por suite. Las migraciones se aplican automáticamente al iniciar el fixture. Cada clase limpia sus tablas antes de ejecutar.
+
+| Área | Archivo | Tests |
+|------|---------|-------|
+| Accounts | `accounts/account-repository-tests.cs` | CRUD, búsqueda por nombre/número, paginación |
+| Transactions | `transactions/transaction-repository-tests.cs` | CRUD, filtro por estado y tipo |
+| Audit | `audit/audit-log-repository-tests.cs` | inserción, orden por timestamp |
+| Auth | `auth/user-repository-tests.cs` | búsqueda por email, email inexistente |
+
+---
+
 ## Commits
 
 Este proyecto usa [Conventional Commits](https://www.conventionalcommits.org/) con Husky.
