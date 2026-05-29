@@ -10,11 +10,11 @@ namespace FinCore.Infrastructure.Auth;
 
 public class JwtTokenService(IConfiguration configuration) : IJwtTokenService
 {
-  public string Generate(User user)
+  public (string Token, DateTime ExpiresAt) Generate(User user)
   {
     var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:SecretKey"]!));
     var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-    var expiration = DateTime.UtcNow.AddMinutes(double.Parse(configuration["Jwt:ExpirationMinutes"]!));
+    var expiresAt = DateTime.UtcNow.AddMinutes(double.Parse(configuration["Jwt:ExpirationMinutes"]!));
 
     var claims = new[]
     {
@@ -24,13 +24,13 @@ public class JwtTokenService(IConfiguration configuration) : IJwtTokenService
       new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
     };
 
-    var token = new JwtSecurityToken(
+    var jwtToken = new JwtSecurityToken(
       issuer: configuration["Jwt:Issuer"],
       audience: configuration["Jwt:Audience"],
       claims: claims,
-      expires: expiration,
+      expires: expiresAt,
       signingCredentials: credentials);
 
-    return new JwtSecurityTokenHandler().WriteToken(token);
+    return (new JwtSecurityTokenHandler().WriteToken(jwtToken), expiresAt);
   }
 }

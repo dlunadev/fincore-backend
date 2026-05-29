@@ -14,7 +14,7 @@ public class LoginUseCase(IUserRepository userRepository, IPasswordHasher passwo
     if (!passwordHasher.Verify(request.password, user.PasswordHash))
       throw new UnauthorizedAccessException("Invalid credentials.");
 
-    var token = jwtTokenService.Generate(user);
-    return new LoginResponse(token, user.Name, user.Email);
+    var (token, expiresAt) = jwtTokenService.Generate(user);
+    return new LoginResponse(token, expiresAt.ToString("o"), new UserInfo(user.Id, user.Email, user.Name));
   }
 }

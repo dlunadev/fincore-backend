@@ -4,5 +4,5 @@ namespace FinCore.Application.Common;
 
 public interface IJwtTokenService
 {
-  string Generate(User user);
+  (string Token, DateTime ExpiresAt) Generate(User user);
 }
