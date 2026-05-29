@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinCore.Infrastructure", "s
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinCore.WebAPI", "src\FinCore.WebAPI\FinCore.WebAPI.csproj", "{4DBD0180-6EEB-44B2-A930-990F3B582FA9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinCore.Application.Tests", "tests\FinCore.Application.Tests\FinCore.Application.Tests.csproj", "{C3E2A1B0-D4F5-4E6A-8B7C-9D0E1F2A3B4C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -33,5 +35,9 @@ Global
 		{4DBD0180-6EEB-44B2-A930-990F3B582FA9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4DBD0180-6EEB-44B2-A930-990F3B582FA9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4DBD0180-6EEB-44B2-A930-990F3B582FA9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C3E2A1B0-D4F5-4E6A-8B7C-9D0E1F2A3B4C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C3E2A1B0-D4F5-4E6A-8B7C-9D0E1F2A3B4C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C3E2A1B0-D4F5-4E6A-8B7C-9D0E1F2A3B4C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C3E2A1B0-D4F5-4E6A-8B7C-9D0E1F2A3B4C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
