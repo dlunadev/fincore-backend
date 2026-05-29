@@ -1,4 +1,6 @@
 using System.Text;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using FinCore.Application.Accounts.UseCases;
 using FinCore.Application.Audit.UseCases;
@@ -12,9 +14,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
-var envFile = FindEnvFile(".env.local") ?? FindEnvFile(".env");
-if (envFile != null) DotNetEnv.Env.Load(envFile);
-
 static string? FindEnvFile(string name)
 {
   var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
@@ -25,6 +24,13 @@ static string? FindEnvFile(string name)
     dir = dir.Parent;
   }
   return null;
+}
+
+var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production";
+if (environment == "Development")
+{
+  var envFile = FindEnvFile(".env.local") ?? FindEnvFile(".env");
+  if (envFile != null) DotNetEnv.Env.Load(envFile);
 }
 
 var builder = WebApplication.CreateBuilder(args);
@@ -74,6 +80,22 @@ builder.Services.AddCors(options =>
       .AllowAnyHeader()
       .AllowAnyMethod()));
 
+// ── Rate limiting
+builder.Services.AddRateLimiter(options =>
+{
+  options.AddFixedWindowLimiter("login", limiter =>
+  {
+    limiter.Window = TimeSpan.FromMinutes(1);
+    limiter.PermitLimit = 10;
+    limiter.QueueLimit = 0;
+    limiter.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+  });
+  options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+});
+
+// ── Health checks
+builder.Services.AddHealthChecks();
+
 // ── Controllers + Swagger
 builder.Services.AddControllers()
   .AddJsonOptions(opts =>
@@ -114,13 +136,15 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowFrontend");
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHealthChecks("/healthz");
 
-// ── Migrate + Seed
-using (var scope = app.Services.CreateScope())
+if (app.Environment.IsDevelopment())
 {
+  using var scope = app.Services.CreateScope();
   var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
   await db.Database.MigrateAsync();
   await DataSeeder.SeedAsync(db);

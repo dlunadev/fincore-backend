@@ -22,10 +22,10 @@ public class ErrorHandlingMiddleware(RequestDelegate next, ILogger<ErrorHandling
   {
     var (statusCode, message) = ex switch
     {
-      KeyNotFoundException => (HttpStatusCode.NotFound, ex.Message),
-      InvalidOperationException => (HttpStatusCode.BadRequest, ex.Message),
-      UnauthorizedAccessException => (HttpStatusCode.Unauthorized, "Unauthorized."),
-      _ => (HttpStatusCode.InternalServerError, "An unexpected error occurred.")
+      KeyNotFoundException      => (HttpStatusCode.NotFound,            ex.Message),
+      InvalidOperationException => (HttpStatusCode.BadRequest,          ex.Message),
+      UnauthorizedAccessException => (HttpStatusCode.Unauthorized,      "No tenés permisos para realizar esta acción."),
+      _ => (HttpStatusCode.InternalServerError, "Error interno del servidor. Intentá de nuevo en unos momentos.")
     };
 
     context.Response.StatusCode = (int)statusCode;
