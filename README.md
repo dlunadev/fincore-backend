@@ -23,13 +23,15 @@ Portal de gestión de transferencias entre cuentas. API REST construida con .NET
 
 ## Configuración del entorno
 
-Creá tu archivo de entorno local (está en `.gitignore`):
+Copiá el archivo de ejemplo y editá tus valores:
 
 ```bash
 cp .env.example .env.local
 ```
 
-Editá `.env.local` con tus valores. Las variables mínimas:
+> También podés usar `.env` directamente — la API busca `.env.local` primero y cae a `.env` como fallback.
+
+Variables mínimas:
 
 | Variable | Ejemplo |
 |----------|---------|
@@ -39,7 +41,7 @@ Editá `.env.local` con tus valores. Las variables mínimas:
 
 > La password en `POSTGRES_PASSWORD` y en `ConnectionStrings__DefaultConnection` deben ser **idénticas**.
 
-La API carga `.env.local` (o `.env` como fallback) automáticamente al iniciar — no hace falta exportar variables manualmente.
+El archivo de entorno se carga automáticamente **solo en Development**. En producción las variables deben venir del orquestador (Docker, k8s, etc.).
 
 ---
 
@@ -51,12 +53,12 @@ Levantá PostgreSQL con Docker:
 docker-compose up -d
 ```
 
-> Si cambiaste la password después de haber levantado el contenedor, recreá el volumen para que tome el nuevo valor:
+> Si cambiaste la password después de haber levantado el contenedor, recreá el volumen:
 > ```bash
 > docker-compose down -v && docker-compose up -d
 > ```
 
-Las migraciones y el seed se ejecutan automáticamente al iniciar la API. Si preferís correr las migraciones manualmente:
+Las migraciones y el seed se ejecutan automáticamente al iniciar la API **en entorno Development**. Para correr migraciones manualmente:
 
 ```bash
 DOTNET_ROLL_FORWARD=LatestMajor dotnet ef migrations add <nombre> \
@@ -79,9 +81,27 @@ DOTNET_ROLL_FORWARD=LatestMajor dotnet ef migrations add <nombre> \
 dotnet run --project src/FinCore.WebAPI
 ```
 
+La API necesita `ASPNETCORE_ENVIRONMENT=Development` para cargar el archivo `.env` y ejecutar migraciones. Esto se configura en `Properties/launchSettings.json` (gitignoreado — crealo la primera vez):
+
+```json
+{
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:5000",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}
+```
+
 La API queda disponible en `http://localhost:5000`.
 
 Swagger UI: `http://localhost:5000/swagger`
+
+Health check: `http://localhost:5000/healthz`
 
 ---
 
@@ -100,11 +120,13 @@ Password: Admin123!
 
 ```
 POST /api/auth/login
-→ devuelve { token, name, email }
+→ devuelve { token, expires_at, user: { id, email, name } }
 → usar el token como: Authorization: Bearer <token>
 ```
 
 En Swagger, click en **Authorize** e ingresá el token.
+
+> **Rate limiting:** el endpoint de login acepta un máximo de **10 requests por minuto** por instancia. Exceder ese límite devuelve `429 Too Many Requests`.
 
 ---
 
@@ -119,6 +141,19 @@ En Swagger, click en **Authorize** e ingresá el token.
 **Body:**
 ```json
 { "email": "admin@fincore.com", "password": "Admin123!" }
+```
+
+**Respuesta:**
+```json
+{
+  "token": "eyJhbGci...",
+  "expires_at": "2026-05-29T04:00:00Z",
+  "user": {
+    "id": "uuid",
+    "email": "admin@fincore.com",
+    "name": "Admin"
+  }
+}
 ```
 
 ---
@@ -144,24 +179,26 @@ En Swagger, click en **Authorize** e ingresá el token.
 **Body — POST /api/accounts:**
 ```json
 {
-  "accountNumber": "ACC-010",
-  "holderName": "Empresa Ejemplo SA",
+  "account_number": "ACC-010",
+  "holder_name": "Empresa Ejemplo SA",
   "currency": "USD",
-  "initialBalance": 50000.00
+  "initial_balance": 50000.00
 }
 ```
+
+Monedas válidas: `USD`, `EUR`, `GBP`, `ARS`, `BRL`, `MXN`.
 
 **Body — PUT /api/accounts/{id}:**
 ```json
 {
-  "holderName": "Empresa Ejemplo Actualizada SA",
+  "holder_name": "Empresa Ejemplo Actualizada SA",
   "currency": "USD"
 }
 ```
 
 **Reglas de negocio:**
 - El número de cuenta debe ser único.
-- Desactivar una cuenta no la elimina — queda en el sistema con estado `Inactive`.
+- Desactivar una cuenta no la elimina — queda con estado `Inactive`.
 - Las cuentas inactivas no pueden usarse como origen ni destino en nuevas transacciones.
 
 ---
@@ -191,16 +228,33 @@ En Swagger, click en **Authorize** e ingresá el token.
 **Body — POST /api/transactions:**
 ```json
 {
-  "sourceAccountId": "uuid-cuenta-origen",
-  "destinationAccountId": "uuid-cuenta-destino",
+  "source_account_id": "uuid-cuenta-origen",
+  "destination_account_id": "uuid-cuenta-destino",
   "type": "Debit",
   "amount": 5000.00
+}
+```
+
+**Respuesta:**
+```json
+{
+  "id": "uuid",
+  "source_account_id": "uuid",
+  "destination_account_id": "uuid",
+  "source_account": { "account_number": "ACC-001", "holder_name": "Alice" },
+  "destination_account": { "account_number": "ACC-002", "holder_name": "Bob" },
+  "type": "Debit",
+  "amount": 5000.00,
+  "status": "Pending",
+  "created_at": "2026-05-29T00:00:00Z",
+  "updated_at": "2026-05-29T00:00:00Z"
 }
 ```
 
 **Reglas de negocio:**
 - Al registrar, el estado inicial es siempre `Pending`.
 - La cuenta origen debe estar activa y tener saldo suficiente.
+- La cuenta origen y destino deben tener la **misma moneda**.
 - Solo las transacciones en estado `Pending` pueden cambiar de estado.
 - Al **completar**: se descuenta el monto de la cuenta origen y se acredita en la destino.
 - Al **rechazar**: los saldos no cambian.
@@ -218,12 +272,12 @@ En Swagger, click en **Authorize** e ingresá el token.
 ```json
 [
   {
-    "id": "...",
-    "transactionId": "...",
-    "performedBy": "Admin",
-    "previousStatus": "Pending",
-    "newStatus": "Completed",
-    "timestamp": "2025-05-28T15:30:00Z"
+    "id": "uuid",
+    "transaction_id": "uuid",
+    "performed_by": "Admin",
+    "previous_status": "Pending",
+    "new_status": "Completed",
+    "timestamp": "2026-05-29T03:00:00Z"
   }
 ]
 ```
@@ -234,14 +288,26 @@ En Swagger, click en **Authorize** e ingresá el token.
 
 | Código | Cuándo |
 |--------|--------|
-| `400` | Validación de negocio (saldo insuficiente, cuenta inactiva, estado inválido) |
+| `400` | Validación de input (FluentValidation) o regla de negocio violada |
 | `401` | Token ausente, inválido o expirado |
 | `404` | Recurso no encontrado |
+| `409` | Conflicto de concurrencia — la cuenta fue modificada por otra operación simultánea |
+| `429` | Rate limit excedido en `/api/auth/login` |
 | `500` | Error inesperado del servidor |
 
-**Formato:**
+**Formato (errores de negocio):**
 ```json
 { "error": "descripción del error" }
+```
+
+**Formato (validación de input — 400):**
+```json
+{
+  "errors": {
+    "amount": ["Amount must be greater than zero."],
+    "source_account_id": ["Source account ID is required."]
+  }
+}
 ```
 
 ---
@@ -251,7 +317,7 @@ En Swagger, click en **Authorize** e ingresá el token.
 ```
 src/
 ├── FinCore.Domain/          # Entidades, interfaces de repositorios, enumeraciones
-├── FinCore.Application/     # Casos de uso, DTOs, interfaces de servicios
+├── FinCore.Application/     # Casos de uso, DTOs, validators, interfaces de servicios
 ├── FinCore.Infrastructure/  # EF Core, repositorios, JWT, BCrypt
 └── FinCore.WebAPI/          # Controllers, middleware, Swagger, Program.cs
 ```
@@ -279,7 +345,7 @@ dotnet test
 
 ### Unit tests — `FinCore.Application.Tests`
 
-45 tests sin dependencias externas. Usan **Moq** para mockear repositorios y servicios.
+74 tests sin dependencias externas. Usan **Moq** para mockear repositorios y servicios.
 
 | Área | Archivo | Tests |
 |------|---------|-------|
@@ -291,13 +357,16 @@ dotnet test
 | Accounts | `accounts/deactivate-account-use-case-tests.cs` | éxito, no encontrado |
 | Accounts | `accounts/get-account-use-case-tests.cs` | éxito, no encontrado |
 | Accounts | `accounts/get-accounts-use-case-tests.cs` | paginación |
-| Transactions | `transactions/create-transaction-use-case-tests.cs` | éxito, cuenta inactiva, saldo insuficiente, destino no encontrado |
+| Transactions | `transactions/create-transaction-use-case-tests.cs` | éxito, cuenta inactiva, saldo insuficiente, destino no encontrado, currency mismatch |
 | Transactions | `transactions/complete-transaction-use-case-tests.cs` | éxito, no encontrado, ya completada |
 | Transactions | `transactions/reject-transaction-use-case-tests.cs` | éxito, no encontrado, ya rechazada |
 | Transactions | `transactions/get-transaction-use-case-tests.cs` | éxito, no encontrado |
 | Transactions | `transactions/get-transactions-use-case-tests.cs` | filtros + paginación |
 | Audit | `audit/get-audit-logs-use-case-tests.cs` | éxito, transacción no encontrada |
 | Auth | `auth/login-use-case-tests.cs` | éxito, email inválido, contraseña incorrecta |
+| Validators | `validators/login-request-validator-tests.cs` | email válido/inválido, password mínima |
+| Validators | `validators/create-account-request-validator-tests.cs` | campos requeridos, currency válida, balance >= 0 |
+| Validators | `validators/create-transaction-request-validator-tests.cs` | IDs requeridos, origen ≠ destino, monto > 0 |
 
 ### Integration tests — `FinCore.Integration.Tests`
 
