@@ -1,6 +1,6 @@
 # FinCore API
 
-Portal de gestión de transferencias entre cuentas. API REST construida con .NET 8, PostgreSQL y Clean Architecture.
+Portal de gestión de transferencias entre cuentas. API REST construida con .NET 10, PostgreSQL y Clean Architecture.
 
 ---
 
@@ -8,47 +8,61 @@ Portal de gestión de transferencias entre cuentas. API REST construida con .NET
 
 | Herramienta | Versión mínima |
 |-------------|----------------|
-| .NET SDK    | 8.0 LTS        |
-| PostgreSQL  | 15             |
+| .NET SDK    | 10.0           |
 | Docker      | 24+            |
 | Node.js     | 18+ _(solo para commitlint)_ |
+
+> **macOS (Apple Silicon):** instalá el SDK con Homebrew y agregá el PATH:
+> ```bash
+> brew install dotnet
+> echo 'export PATH="/opt/homebrew/opt/dotnet/bin:$HOME/.dotnet/tools:$PATH"' >> ~/.zshrc
+> source ~/.zshrc
+> ```
 
 ---
 
 ## Configuración del entorno
 
+Creá tu archivo de entorno local (está en `.gitignore`):
+
 ```bash
-cp .env.example .env
+cp .env.example .env.local
 ```
 
-Edita `.env` y completa al menos estas variables (ver `.env.example` para la lista completa):
+Editá `.env.local` con tus valores. Las variables mínimas:
 
-| Variable | Valor de ejemplo |
-|----------|-----------------|
+| Variable | Ejemplo |
+|----------|---------|
 | `POSTGRES_PASSWORD` | `s3cr3t` |
 | `ConnectionStrings__DefaultConnection` | `Host=localhost;Port=5432;Database=fincore;Username=fincore_user;Password=s3cr3t` |
 | `Jwt__SecretKey` | cadena aleatoria de mínimo 32 caracteres |
+
+> La password en `POSTGRES_PASSWORD` y en `ConnectionStrings__DefaultConnection` deben ser **idénticas**.
+
+La API carga `.env.local` (o `.env` como fallback) automáticamente al iniciar — no hace falta exportar variables manualmente.
 
 ---
 
 ## Base de datos
 
-Levanta PostgreSQL con Docker:
+Levantá PostgreSQL con Docker:
 
 ```bash
 docker-compose up -d
 ```
 
-Las migraciones y el seed se ejecutan automáticamente al iniciar la API. Si preferís correrlos manualmente:
+> Si cambiaste la password después de haber levantado el contenedor, recreá el volumen para que tome el nuevo valor:
+> ```bash
+> docker-compose down -v && docker-compose up -d
+> ```
+
+Las migraciones y el seed se ejecutan automáticamente al iniciar la API. Si preferís correr las migraciones manualmente:
 
 ```bash
-dotnet ef database update --project src/FinCore.Infrastructure --startup-project src/FinCore.WebAPI
-```
-
-Para cargar datos de ejemplo directamente con SQL:
-
-```bash
-psql -h localhost -U fincore_user -d fincore -f db/seed.sql
+DOTNET_ROLL_FORWARD=LatestMajor dotnet ef migrations add <nombre> \
+  --project src/FinCore.Infrastructure \
+  --startup-project src/FinCore.WebAPI \
+  --output-dir persistence/migrations
 ```
 
 **Datos de seed incluidos:**
