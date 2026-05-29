@@ -47,5 +47,9 @@ public class AccountConfiguration : IEntityTypeConfiguration<Account>
 
     builder.Property(a => a.CreatedAt).HasColumnName("created_at");
     builder.Property(a => a.UpdatedAt).HasColumnName("updated_at");
+
+    builder.Property<uint>("xmin")
+      .HasColumnType("xid")
+      .IsRowVersion();
   }
 }

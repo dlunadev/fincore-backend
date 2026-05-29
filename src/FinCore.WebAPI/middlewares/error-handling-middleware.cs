@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 
 namespace FinCore.WebAPI.Middlewares;
 
@@ -22,9 +23,10 @@ public class ErrorHandlingMiddleware(RequestDelegate next, ILogger<ErrorHandling
   {
     var (statusCode, message) = ex switch
     {
-      KeyNotFoundException      => (HttpStatusCode.NotFound,            ex.Message),
-      InvalidOperationException => (HttpStatusCode.BadRequest,          ex.Message),
-      UnauthorizedAccessException => (HttpStatusCode.Unauthorized,      "No tenés permisos para realizar esta acción."),
+      KeyNotFoundException          => (HttpStatusCode.NotFound,    ex.Message),
+      InvalidOperationException     => (HttpStatusCode.BadRequest,  ex.Message),
+      DbUpdateConcurrencyException  => (HttpStatusCode.Conflict,    "El recurso fue modificado por otra operación. Reintentá la acción."),
+      UnauthorizedAccessException   => (HttpStatusCode.Unauthorized, "No tenés permisos para realizar esta acción."),
       _ => (HttpStatusCode.InternalServerError, "Error interno del servidor. Intentá de nuevo en unos momentos.")
     };
 
