@@ -103,4 +103,18 @@ public class CreateTransactionUseCaseTests
     var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => _sut.ExecuteAsync(request));
     Assert.Contains("inactive", ex.Message);
   }
+
+  [Fact]
+  public async Task ExecuteAsync_WithCurrencyMismatch_ThrowsInvalidOperationException()
+  {
+    var source = Account.create("ACC-001", "Alice", "USD", 1000m);
+    var dest = Account.create("ACC-002", "Bob", "EUR", 500m);
+    var request = new CreateTransactionRequest(source.Id, dest.Id, TransactionType.Debit, 200m);
+
+    _accountRepo.Setup(r => r.GetByIdAsync(source.Id, default)).ReturnsAsync(source);
+    _accountRepo.Setup(r => r.GetByIdAsync(dest.Id, default)).ReturnsAsync(dest);
+
+    var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => _sut.ExecuteAsync(request));
+    Assert.Contains("Currency mismatch", ex.Message);
+  }
 }

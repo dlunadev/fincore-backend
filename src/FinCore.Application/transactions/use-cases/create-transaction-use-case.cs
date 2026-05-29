@@ -27,6 +27,10 @@ public class CreateTransactionUseCase(
     if (!destination.isActive())
       throw new InvalidOperationException("Destination account is inactive.");
 
+    if (source.Currency != destination.Currency)
+      throw new InvalidOperationException(
+        $"Currency mismatch: source account is {source.Currency}, destination is {destination.Currency}.");
+
     var transaction = Transaction.create(request.source_account_id, request.destination_account_id, request.type, request.amount);
 
     await transactionRepository.AddAsync(transaction, ct);
