@@ -1,5 +1,6 @@
 using FinCore.Application.Transactions.DTOs;
 using FinCore.Application.Transactions.UseCases;
+using FinCore.Domain.Accounts;
 using FinCore.Domain.Transactions;
 using Moq;
 
@@ -8,10 +9,15 @@ namespace FinCore.Application.Tests.Transactions;
 public class GetTransactionsUseCaseTests
 {
   private readonly Mock<ITransactionRepository> _transactionRepo = new();
+  private readonly Mock<IAccountRepository> _accountRepo = new();
   private readonly GetTransactionsUseCase _sut;
 
-  public GetTransactionsUseCaseTests() =>
-    _sut = new GetTransactionsUseCase(_transactionRepo.Object);
+  public GetTransactionsUseCaseTests()
+  {
+    _accountRepo.Setup(r => r.GetManyByIdsAsync(It.IsAny<IEnumerable<Guid>>(), default))
+      .ReturnsAsync([]);
+    _sut = new GetTransactionsUseCase(_transactionRepo.Object, _accountRepo.Object);
+  }
 
   [Fact]
   public async Task ExecuteAsync_ReturnsFilteredPagedResult()

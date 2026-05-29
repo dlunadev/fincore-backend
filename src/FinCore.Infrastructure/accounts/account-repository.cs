@@ -9,6 +9,9 @@ public class AccountRepository(AppDbContext context) : IAccountRepository
   public Task<Account?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
     context.Accounts.FirstOrDefaultAsync(a => a.Id == id, ct);
 
+  public Task<IEnumerable<Account>> GetManyByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default) =>
+    context.Accounts.Where(a => ids.Contains(a.Id)).ToListAsync(ct).ContinueWith(t => (IEnumerable<Account>)t.Result, ct);
+
   public Task<Account?> GetByAccountNumberAsync(string accountNumber, CancellationToken ct = default) =>
     context.Accounts.FirstOrDefaultAsync(a => a.AccountNumber == accountNumber, ct);
 
